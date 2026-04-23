@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台達 ASD-A2-0421-L AL.001 故障排除指南</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #f4f4f9;
+            --text-color: #333;
+            --border-color: #ccc;
+            --danger-color: #dc3545;
+            --success-color: #28a745;
+        }
+        body {
+            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--secondary-color);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        /* 頁籤樣式 */
+        .tabs {
+            display: flex;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            background-color: #e9ecef;
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+            transition: background-color 0.3s;
+        }
+        .tab.active {
+            background-color: #fff;
+            border-top: 3px solid var(--primary-color);
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        /* 決策流程樣式 */
+        .flow-step {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .flow-question {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.8; }
+        .btn-yes { background-color: var(--danger-color); color: white; }
+        .btn-no { background-color: var(--success-color); color: white; }
+        .btn-reset { background-color: var(--primary-color); color: white; margin-top: 20px; }
+        .result-box {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: var(--danger-color);
+            margin-top: 15px;
+        }
+        /* 檢查清單樣式 */
+        .checklist label {
+            display: block;
+            background: #f8f9fa;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+        .checklist input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        /* 表格與清除樣式 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+        th { background-color: #f1f1f1; }
+        .arst-box {
+            background-color: #d1ecf1;
+            border-left: 5px solid #17a2b8;
+            padding: 15px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚠️ AL.001 故障排除指南 (過電流)</h1>
+    <div class="warning-box">
+        危險：進行任何硬體量測前，請務必切斷主電源 (R, S, T / L1, L2)，並等待驅動器面板指示燈完全熄滅，以防觸電或設備二次損壞！
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('flow')">互動決策流程</div>
+        <div class="tab" onclick="switchTab('checklist')">步驟式檢查清單</div>
+        <div class="tab" onclick="switchTab('prevention')">警報清除與預防</div>
+    </div>
+
+    <div id="flow" class="tab-content active">
+        <div class="flow-step" id="step-container">
+            </div>
+    </div>
+
+    <div id="checklist" class="tab-content">
+        <h3>靜態檢查 (未送電狀態)</h3>
+        <div class="checklist">
+            <label><input type="checkbox"> 已確認主電源斷開，且充電指示燈已熄滅。</label>
+            <label><input type="checkbox"> 拔下 U, V, W 端子，使用電表確認馬達動力線無短路或接地破皮。</label>
+            <label><input type="checkbox"> 使用三用電表(二極體檔)，紅黑棒交替量測驅動器 U/V/W 對 P/N 阻值正常 (無導通擊穿)。</label>
+            <label><input type="checkbox"> 檢查編碼器接頭是否鬆動或進水。</label>
+        </div>
+        <h3>動態檢查 (送電但先不帶負載)</h3>
+        <div class="checklist">
+            <label><input type="checkbox"> 脫開機械負載，進行空載 JOG 測試。</label>
+            <label><input type="checkbox"> 檢查加減速時間參數 (P1-34, P1-35) 是否設定過短。</label>
+            <label><input type="checkbox"> 檢查控制增益參數 (如 P2-00, P2-04) 是否過高導致馬達震盪。</label>
+        </div>
+    </div>
+
+    <div id="prevention" class="tab-content">
+        <h3>常見原因與處理排序表</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>排序</th>
+                    <th>常見原因</th>
+                    <th>處理對策</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>U, V, W 配線短路或接地</td>
+                    <td>檢查動力線絕緣，如有破損請更換線材。</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>驅動器內部 IGBT 損壞</td>
+                    <td>若 U/V/W 互相短路或對地導通，需送廠維修。</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>加減速時間過短 / 負載過重</td>
+                    <td>增加 P1-34、P1-35 設定值，或重新評估馬達容量。</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>馬達內部線圈燒毀</td>
+                    <td>量測馬達相間阻值，異常則需更換馬達。</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="arst-box">
+            <h3>🔄 警報清除方式 (DI: ARST)</h3>
+            <p>確認<strong>硬體無短路故障</strong>後，可透過以下方式解除警報：</p>
+            <ul>
+                <li><strong>重新送電：</strong> 關閉控制電源 (L1c, L2c) 後重新啟動。</li>
+                <li><strong>硬體端子觸發：</strong> 將規劃為 <strong>ARST (Alarm Reset, 功能碼 0x02)</strong> 的 DI 端子（預設為 DI5）與 COM 短接觸發。</li>
+                <li><strong>軟體清除：</strong> 透過 ASDA-Soft 軟體或通訊下達警報清除命令。</li>
+            </ul>
+            <p style="color: #dc3545; font-weight: bold;">注意：若未查明原因即頻繁使用 ARST 強制復歸運行，極易造成 IGBT 模組永久性炸毀！</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // 頁籤切換邏輯
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        event.currentTarget.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    // 決策流程資料與邏輯
+    const flowData = {
+        1: {
+            q: "第一步：伺服斷電後，拆下馬達動力線 (U, V, W)。量測驅動器端 U, V, W 彼此之間是否有短路？",
+            yes: { result: "🚨 診斷結果：驅動器內部 IGBT 模組已擊穿損毀。請勿再次送電，需整機送修。" },
+            no: { next: 2 }
+        },
+        2: {
+            q: "第二步：量測馬達動力線 U, V, W 彼此之間，以及對地線 (PE) 是否有短路？",
+            yes: { result: "🚨 診斷結果：馬達線圈短路或動力線絕緣破損。請更換線材或馬達。" },
+            no: { next: 3 }
+        },
+        3: {
+            q: "第三步：硬體無短路。接回線材並將馬達與「機械負載脫開」。進行空載運行是否會觸發 AL.001？",
+            yes: { result: "🚨 診斷結果：參數設定異常。請檢查加減速時間 (P1-34, P1-35) 是否過短，或增益設定過大導致高頻震盪。" },
+            no: { result: "✅ 診斷結果：機械負載異常。空載正常代表驅動器與馬達完好，請檢查機械機構是否卡死，或負載慣量是否遠超馬達規格。" }
+        }
+    };
+
+    function renderFlow(stepId) {
+        const container = document.getElementById('step-container');
+        const step = flowData[stepId];
+        
+        let html = `<div class="flow-question">${step.q}</div>`;
+        
+        if (step.yes && step.no) {
+            html += `
+                <button class="btn btn-yes" onclick="handleFlowAnswer(${stepId}, 'yes')">是 (Yes)</button>
+                <button class="btn btn-no" onclick="handleFlowAnswer(${stepId}, 'no')">否 (No)</button>
+            `;
+        }
+        container.innerHTML = html;
+    }
+
+    function handleFlowAnswer(stepId, answer) {
+        const container = document.getElementById('step-container');
+        const outcome = flowData[stepId][answer];
+        
+        if (outcome.result) {
+            container.innerHTML = `
+                <div class="result-box">${outcome.result}</div>
+                <button class="btn btn-reset" onclick="renderFlow(1)">重新開始檢測流程</button>
+            `;
+        } else if (outcome.next) {
+            renderFlow(outcome.next);
+        }
+    }
+
+    // 初始化第一個流程
+    renderFlow(1);
+</script>
+
+</body>
+</html>
